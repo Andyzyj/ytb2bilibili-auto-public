@@ -1,0 +1,15 @@
+# Only source and public project notices belong in this repository.
+*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/SECURITY.md
+!/app.py
+!/modules/
+!/modules/*.py
+!/tests/
+!/tests/test_*.py
+!/static/
+!/static/index.html
+!/static/workbench.css
+!/static/workbench.js

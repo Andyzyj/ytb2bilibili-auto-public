@@ -1,0 +1,209 @@
+<!doctype html>
+<!-- Derived from fqscfqj/Y2A-Auto, GNU GPL v3. Modified 2026-12-20 for local export and review. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>投稿工作台 · YT2Bili</title>
+  <link rel="stylesheet" href="static/workbench.css">
+  <script defer src="static/workbench.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 1 0-.6 7.5M20 4v5h-5"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9M9 11l3 3 9-10"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.3"/></symbol>
+    <symbol id="movie" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9v6l5-3Z"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="caption" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 12h4m3 0h5M6 16h7m3 0h2"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.6"/><ellipse cx="17" cy="15" rx="3" ry="2.6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+  <header>
+    <div class="shell bar">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#255ce8"/>
+          <path d="m8 9 6 8-6 8h4l6-8-6-8Z" fill="#b3daff"/>
+          <path d="M17 9v16l11-8Z" fill="#fff"/>
+        </svg>
+        YT2Bili
+      </div>
+      <nav aria-label="主导航">
+        <button data-page="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#grid"/></svg>工作台</button>
+        <button data-page="jobs"><svg class="icon" aria-hidden="true"><use href="#list"/></svg>任务列表</button>
+        <button data-page="review"><svg class="icon" aria-hidden="true"><use href="#check"/></svg>人工复核</button>
+      </nav>
+      <div class="tools">
+        <span id="service" role="status">连接本机中</span>
+        <button class="square" id="refresh-state" aria-label="刷新任务" title="刷新任务"><svg class="icon" aria-hidden="true"><use href="#refresh"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1 id="heading">投稿工作台</h1>
+        <p id="lead">从已获授权的 YouTube 导出文件制作 B 站投稿包。</p>
+      </div>
+      <button class="primary" id="create"><svg class="icon" aria-hidden="true"><use href="#add"/></svg>新建任务</button>
+    </div>
+    <noscript>请在浏览器启用 JavaScript，以使用本机工作台。</noscript>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <section class="metrics" id="metrics" aria-label="任务概览">
+      <button data-filter="all"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#movie"/></svg></span>全部任务<strong>—</strong></button>
+      <button data-filter="active"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></span>排队与处理中<strong>—</strong></button>
+      <button data-filter="ready"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#check"/></svg></span>可复核<strong>—</strong></button>
+      <button data-filter="failed"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#alert"/></svg></span>处理失败<strong>—</strong></button>
+    </section>
+
+    <div class="dashboard" id="dashboard">
+      <section class="panel task-panel" aria-labelledby="list-title">
+        <div class="panel-top">
+          <h2 id="list-title">最近任务</h2>
+          <button id="all" class="link">查看全部 <svg class="icon" aria-hidden="true"><use href="#forward"/></svg></button>
+          <div id="filters" hidden>
+            <input id="search" type="search" placeholder="搜索标题、分区或标签" aria-label="搜索标题、分区或标签" autocomplete="off">
+            <select id="filter" aria-label="按状态筛选">
+              <option value="all">全部状态</option>
+              <option value="active">排队与处理中</option>
+              <option value="ready">可复核</option>
+              <option value="failed">处理失败</option>
+              <option value="draft">导入未完成</option>
+            </select>
+          </div>
+        </div>
+        <div id="rows"></div>
+        <p class="empty" id="empty">正在读取本机任务…</p>
+        <div class="first" id="first" hidden>
+          <label class="drop" id="landing-drop">
+            <svg class="illustration" viewBox="0 0 180 110" aria-hidden="true">
+              <ellipse cx="90" cy="99" rx="63" ry="5" fill="#e4edff"/>
+              <g transform="rotate(-11 78 55)">
+                <rect x="27" y="14" width="100" height="68" rx="9" fill="#cbdfff"/>
+                <path d="M35 24h9m7 0h9m7 0h9m7 0h9m7 0h9" stroke="#fff" stroke-width="4"/>
+              </g>
+              <g transform="rotate(7 105 56)">
+                <rect x="57" y="22" width="100" height="68" rx="9" fill="#8fb6ff"/>
+                <rect x="62" y="27" width="90" height="58" rx="6" fill="#eaf3ff"/>
+                <circle cx="133" cy="42" r="7" fill="#ffcc87"/>
+                <path d="m62 68 24-23 26 21 18-11 22 15v9q0 6-6 6H68q-6 0-6-6Z" fill="#b6d2ff"/>
+              </g>
+              <rect x="35" y="36" width="98" height="61" rx="9" fill="#306bef"/>
+              <path d="M35 78Q64 59 83 79t50-8v17q0 9-9 9H44q-9 0-9-9Z" fill="#2457d6"/>
+              <path d="M76 53q0-3 3-1l21 13q2 1 0 3L79 81q-3 2-3-1Z" fill="#fff"/>
+              <path d="M143 7v13m-6-6h12M16 53v9m-5-5h10" stroke="#85adfb" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <strong>导入第一个视频</strong>
+            <span>拖入本地 MP4 文件，最大 2 GiB</span>
+            <span class="secondary">选择视频</span>
+            <input id="first-video" class="chooser" type="file" accept=".mp4" aria-label="选择视频">
+          </label>
+        </div>
+      </section>
+
+      <aside class="panel guide" id="guide">
+        <h2>制作流程</h2>
+        <ol>
+          <li><strong>导入本地素材</strong><p>选择 MP4 视频，可附字幕和 MP3 配乐。每次新建一个任务。</p></li>
+          <li><strong>自动处理</strong><p>按设置生成字幕、混合配乐并提取封面。任务依次在本机运行。</p></li>
+          <li><strong>复核后手动投稿</strong><p>预览成片、修改稿件信息。下载并解压 ZIP，手动向 B 站投稿。</p></li>
+        </ol>
+        <p class="footnote">需要批量制作时，请使用命令行工具。</p>
+      </aside>
+    </div>
+  </main>
+  <footer class="shell"><span>© Y2A-Auto 与 YT2Bili 贡献者 · <a href="LICENSE" target="_blank" rel="noopener noreferrer">GPL v3</a> · 可按许可再分发，不提供担保</span><span>仅导出文件，不会自动投稿</span></footer>
+
+  <dialog id="editor" aria-labelledby="dialog-title">
+    <form id="job" autocomplete="off" novalidate>
+      <div class="dialog-head">
+        <h2 id="dialog-title">新建任务</h2>
+        <button type="button" class="square" id="close-editor" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <fieldset id="fields">
+        <section id="sources">
+          <h3>本地素材</h3>
+          <div class="files">
+            <div class="file" id="video-drop">
+              <label><svg class="icon" aria-hidden="true"><use href="#movie"/></svg>
+                <span><b>视频 <em>必选</em></b><small>MP4 · 最大 2 GiB</small></span>
+                <input class="chooser" id="video" type="file" accept=".mp4" required aria-label="选择 MP4 视频">
+              </label>
+            </div>
+            <div class="file" id="sub-drop">
+              <label><svg class="icon" aria-hidden="true"><use href="#caption"/></svg>
+                <span><b>字幕</b><small>UTF-8 SRT / VTT · 最大 2 MiB</small></span>
+                <input class="chooser" id="sub" type="file" accept=".srt,.vtt" aria-label="选择字幕文件">
+              </label>
+              <button type="button" class="square" aria-label="移除字幕" hidden><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+            </div>
+            <div class="file" id="music-drop">
+              <label><svg class="icon" aria-hidden="true"><use href="#note"/></svg>
+                <span><b>配乐</b><small>MP3 · 最大 128 MiB · 固定音量混音</small></span>
+                <input class="chooser" id="music" type="file" accept=".mp3" aria-label="选择配乐文件">
+              </label>
+              <button type="button" class="square" aria-label="移除配乐" hidden><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+            </div>
+          </div>
+          <label class="option"><input id="transcribe" type="checkbox" disabled>本机语音识别<span id="speech-status"></span></label>
+          <label class="option"><input id="translate" type="checkbox" disabled>翻译为中文字幕<span id="translation-status"></span></label>
+          <label class="field-label" for="mode">字幕方式</label>
+          <select id="mode">
+            <option value="none">无字幕</option>
+            <option value="soft">软字幕 · 播放时可开关</option>
+            <option value="burn" id="burn" disabled>硬字幕 · 烧录到画面</option>
+          </select>
+          <p class="hint" id="mode-hint"></p>
+        </section>
+        <section id="preview" hidden>
+          <h3>成片预览</h3>
+          <video id="player" preload="none" controls playsinline aria-label="预览成片"></video>
+          <p class="hint" id="details"></p>
+          <div class="assets">
+            <a id="cover" download><img alt="下载封面"><span>封面 JPG</span></a>
+            <a id="captions" download>字幕 SRT</a>
+          </div>
+          <p class="hint">请核对画面、声音、字幕和素材授权。解压投稿包后，手动提交至 B 站。</p>
+        </section>
+        <section class="meta">
+          <h3>稿件信息</h3>
+          <div class="line">
+            <label for="title">标题 <em>必填</em></label>
+            <button type="button" id="filename" class="link">使用文件名</button>
+            <small id="length">0 / 80</small>
+          </div>
+          <input type="text" id="title" required placeholder="填写投稿标题">
+          <label class="field-label" for="description">简介</label>
+          <textarea id="description" rows="4" placeholder="内容介绍、来源和授权说明，最多 2000 字"></textarea>
+          <div id="generate">
+            <label class="option"><input type="checkbox" id="metadata-ai" disabled>用本机模型生成中文稿件信息<span id="ai-status"></span></label>
+            <p class="hint">仅将标题和简介发给本机模型。模型会改写标题和简介、补充标签，并填写空白分区。</p>
+          </div>
+          <label class="field-label" for="tags">标签</label>
+          <input id="tags" type="text" placeholder="用逗号分隔，最多 12 个，每个 20 字以内">
+          <label class="field-label" for="category">分区</label>
+          <input id="category" type="text" placeholder="选填，最多 30 字">
+        </section>
+      </fieldset>
+      <div class="dialog-foot">
+        <p id="feedback" role="status"></p>
+        <div class="actions">
+          <button type="button" id="cancel" class="secondary">取消</button>
+          <button type="submit" id="submit" class="primary">开始制作</button>
+          <a id="zip" class="primary" download hidden><svg class="icon" aria-hidden="true"><use href="#download"/></svg>下载投稿包</a>
+        </div>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
